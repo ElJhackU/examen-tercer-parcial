@@ -12,3 +12,9 @@ El icono chevron-right usa gris #8A9199; los demás usan #28323C.
 - chevron-right.png: https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/chevron-right.svg
 
 Licencia original: https://raw.githubusercontent.com/lucide-icons/lucide/main/LICENSE. Véase LICENSE-lucide.txt.
+
+## Navegación inferior
+
+- home.png: https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/house.svg
+- bookings.png: https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/clipboard-list.svg
+- profile.png: https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/user-round.svg

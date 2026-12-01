@@ -17,11 +17,8 @@ import { StatusBar } from 'expo-status-bar';
 
 import appConfig from './app.json';
 import { AppText } from './src/components/atoms/app-text';
-import { ProfileHeader } from './src/components/organisms/profile-header';
-import {
-  SettingsMenu,
-  type SettingsMenuItem,
-} from './src/components/organisms/settings-menu';
+import type { SettingsMenuItem } from './src/components/organisms/settings-menu';
+import { ProfileScreen } from './src/screens/ProfileScreen';
 import { theme } from './src/theme/tokens';
 
 type Editor = 'name' | 'feedback' | 'rating';
@@ -83,7 +80,10 @@ export default function App() {
         : `Tienes ${notificationCount} notificaciones sin leer.`;
 
     Alert.alert('Notificaciones', message, [
-      { text: 'Cerrar', style: 'cancel' },
+      {
+        text: 'Cerrar',
+        style: 'cancel',
+      },
       {
         text: 'Marcar como leídas',
         onPress: () => setNotificationCount(0),
@@ -104,10 +104,17 @@ export default function App() {
   }
 
   function saveEditor() {
+    if (!editor) {
+      return;
+    }
+
     const value = draft.trim();
 
     if (!value) {
-      Alert.alert('Campo vacío', 'Escribe un valor antes de guardar.');
+      Alert.alert(
+        'Campo vacío',
+        'Escribe un valor antes de guardar.',
+      );
       return;
     }
 
@@ -115,7 +122,7 @@ export default function App() {
       setName(value);
     } else if (editor === 'feedback') {
       setFeedback(value);
-    } else if (editor === 'rating') {
+    } else {
       const nextRating = Number(value);
 
       if (
@@ -123,7 +130,10 @@ export default function App() {
         nextRating < 1 ||
         nextRating > 5
       ) {
-        Alert.alert('Calificación inválida', 'Escribe un número del 1 al 5.');
+        Alert.alert(
+          'Calificación inválida',
+          'Escribe un número del 1 al 5.',
+        );
         return;
       }
 
@@ -152,6 +162,16 @@ export default function App() {
         },
       ],
     );
+  }
+
+  function handleLogout() {
+    setName('Sadek Hossen');
+    setNotificationCount(1);
+    setLanguage('en');
+    setFeedback('');
+    setRating(null);
+    setDraft('');
+    setEditor(null);
   }
 
   const menuItems: SettingsMenuItem[] = [
@@ -191,31 +211,30 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={styles.screen}>
-        <StatusBar style="dark" />
+      <StatusBar style="dark" />
 
-        <ScrollView contentContainerStyle={styles.content}>
-          <ProfileHeader
-            name={name}
-            email="sadekbranding@gmail.com"
-            avatarSource={require('./assets/images/avatar.png')}
-            bellSource={require('./assets/images/bell.png')}
-            notificationCount={notificationCount}
-            onNotificationsPress={handleNotificationsPress}
-          />
-
-          <SettingsMenu
-            accountItem={{
-              id: 'account',
-              label: labels.account,
-              iconSource: icons.account,
-              trailingIconSource: icons.edit,
-              onPress: () => openEditor('name'),
-            }}
-            items={menuItems}
-          />
-        </ScrollView>
-      </SafeAreaView>
+      <ProfileScreen
+        header={{
+          name,
+          email: 'sadekbranding@gmail.com',
+          avatarSource: require('./assets/images/avatar.png'),
+          bellSource: require('./assets/images/bell.png'),
+          notificationCount,
+          onNotificationsPress: handleNotificationsPress,
+        }}
+        accountItem={{
+          id: 'account',
+          label: labels.account,
+          iconSource: icons.account,
+          trailingIconSource: icons.edit,
+          onPress: () => openEditor('name'),
+        }}
+        items={menuItems}
+        logoutLabel={
+          language === 'en' ? 'Logout' : 'Cerrar sesión'
+        }
+        onLogout={handleLogout}
+      />
 
       <Modal
         visible={editor !== null}
@@ -226,7 +245,9 @@ export default function App() {
           <KeyboardAvoidingView
             style={styles.flex}
             behavior={
-              process.env.EXPO_OS === 'ios' ? 'padding' : 'height'
+              process.env.EXPO_OS === 'ios'
+                ? 'padding'
+                : 'height'
             }
           >
             <ScrollView
@@ -244,15 +265,22 @@ export default function App() {
                   editor ? editorTitles[editor] : 'Valor'
                 }
                 keyboardType={
-                  editor === 'rating' ? 'number-pad' : 'default'
+                  editor === 'rating'
+                    ? 'number-pad'
+                    : 'default'
                 }
                 multiline={editor === 'feedback'}
-                maxLength={editor === 'rating' ? 1 : undefined}
+                maxLength={
+                  editor === 'rating' ? 1 : undefined
+                }
                 placeholder="Escribe aquí"
-                placeholderTextColor={theme.colors.textSecondary}
+                placeholderTextColor={
+                  theme.colors.textSecondary
+                }
                 style={[
                   styles.input,
-                  editor === 'feedback' && styles.feedbackInput,
+                  editor === 'feedback' &&
+                    styles.feedbackInput,
                 ]}
               />
 
@@ -303,13 +331,6 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: theme.colors.background,
-  },
-
-  content: {
-    paddingHorizontal: theme.spacing.xl,
-    paddingTop: theme.spacing.xxl,
-    paddingBottom: theme.spacing.xxl,
-    gap: theme.spacing.xxl + theme.spacing.sm,
   },
 
   editorContent: {
